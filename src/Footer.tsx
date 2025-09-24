@@ -3,7 +3,6 @@
 import { useTheme } from './contexts/ThemeContext';
 
 export default function Footer() {
-  const { } = useTheme();
 
   return (
     <footer className="mt-auto backdrop-blur-md border-t border-white/10">

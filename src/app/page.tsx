@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '../contexts/AuthContext';
+
 import { useTheme } from '../contexts/ThemeContext';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
@@ -9,7 +9,7 @@ import StudentsCarousel from '../components/StudentsCarousel';
 import CallButton from '../components/CallButton';
 
 export default function RootPage() {
-  const { } = useAuth();
+
   const { isDark } = useTheme();
 
   return (

@@ -16,7 +16,7 @@ export default function FeedbackPage() {
     subject: '',
     message: ''
   });
-  const [isSubmitting] = useState(false);
+
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {

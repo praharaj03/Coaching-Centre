@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     ));
   };
 
-  const addStudent = (name: string, className: string, _phone: string) => {
+  const addStudent = (name: string, className: string) => {
     const newStudent = {
       id: Math.max(...students.map(s => s.id)) + 1,
       name,
@@ -251,14 +251,13 @@ export default function AdminDashboard() {
                   const formData = new FormData(e.target as HTMLFormElement);
                   addStudent(
                     formData.get('name') as string,
-                    formData.get('class') as string,
-                    formData.get('phone') as string
+                    formData.get('class') as string
                   );
                   (e.target as HTMLFormElement).reset();
-                }} className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                }} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <input name="name" placeholder="Student Name" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
                   <input name="class" placeholder="Class" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
-                  <input name="phone" placeholder="Phone" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
+
                   <button type="submit" className={`p-2 border rounded transition-colors ${isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white'}`}>Add Student</button>
                 </form>
               </div>
