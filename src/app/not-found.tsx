@@ -22,7 +22,7 @@ export default function NotFound() {
               Page Not Found
             </h2>
             <p className="text-lg opacity-80 mb-8">
-              Oops! The page you&apos;re looking for seems to have wandered off into the digital void.
+              Oops! The page you are looking for seems to have wandered off into the digital void.
             </p>
           </div>
 
