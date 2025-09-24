@@ -7,9 +7,11 @@ export default function NotFound() {
   const { isDark } = useTheme();
 
   return (
-    <div className={`min-h-screen flex items-center justify-center px-4 ${
-      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-    }`}>
+    <div
+      className={`min-h-screen flex items-center justify-center px-4 ${
+        isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
+      }`}
+    >
       <div className="text-center max-w-2xl w-full">
         <div className="glass-effect rounded-3xl p-8 sm:p-12 animate-float hover-lift">
           <div className="mb-8">
@@ -20,10 +22,10 @@ export default function NotFound() {
               Page Not Found
             </h2>
             <p className="text-lg opacity-80 mb-8">
-              Oops! The page you're looking for seems to have wandered off into the digital void.
+              Oops! The page you&apos;re looking for seems to have wandered off into the digital void.
             </p>
           </div>
-          
+
           <div className="space-y-4 sm:space-y-0 sm:space-x-4 sm:flex sm:justify-center">
             <Link
               href="/"
@@ -38,7 +40,7 @@ export default function NotFound() {
               Go Back
             </button>
           </div>
-          
+
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm opacity-70">
             <div className="glass-effect rounded-xl p-4 hover-lift">
               <div className="text-2xl mb-2">🏠</div>
