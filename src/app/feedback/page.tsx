@@ -17,7 +17,7 @@ export default function FeedbackPage() {
     message: ''
   });
 
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,8 +106,8 @@ export default function FeedbackPage() {
                 <textarea required rows={5} value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} className="w-full p-4 rounded-xl glass-effect outline-none resize-none" placeholder="Your detailed feedback..." />
               </div>
 
-              <button type="submit" disabled={isSubmitting} className={`w-full p-4 rounded-xl font-semibold transition-all duration-500 shadow-lg hover:shadow-2xl ${isSubmitting ? 'bg-gray-500 cursor-not-allowed' : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 hover-lift'}`}>
-                {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
+              <button type="submit" className="w-full p-4 rounded-xl font-semibold transition-all duration-500 shadow-lg hover:shadow-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 hover-lift">
+                Submit Feedback
               </button>
             </form>
           </div>
