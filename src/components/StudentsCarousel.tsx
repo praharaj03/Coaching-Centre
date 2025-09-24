@@ -27,7 +27,8 @@ export default function StudentsCarousel() {
     const handleDotClick = (e: Event) => {
       const target = e.target as HTMLElement;
       if (target.classList.contains('carousel-dot')) {
-        currentSlide = parseInt(target.dataset.slide || '0');
+        const slideValue = target.getAttribute('data-slide');
+        currentSlide = parseInt(slideValue || '0', 10);
         updateCarousel();
       }
     };

@@ -6,9 +6,13 @@ export default function CallButton() {
   const [showPhone, setShowPhone] = useState(false);
   const phoneNumber = '+91 9876543210';
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(phoneNumber);
-    alert('Phone number copied!');
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(phoneNumber);
+      alert('Phone number copied!');
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+    }
   };
 
   return (
