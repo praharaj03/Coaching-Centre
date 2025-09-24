@@ -1,103 +1,192 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import Navbar from '../Navbar';
+import Footer from '../Footer';
+import Link from 'next/link';
+import StudentsCarousel from '../components/StudentsCarousel';
+import CallButton from '../components/CallButton';
+
+export default function RootPage() {
+  const { isAuthenticated } = useAuth();
+  const { isDark } = useTheme();
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className={`min-h-screen flex flex-col ${
+      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
+    }`}>
+      <Navbar />
+      <div className="flex-1">
+        {/* Hero Section with Carousel */}
+        <div className="relative h-96 overflow-hidden mb-12">
+          <div className="absolute inset-0 flex animate-scroll">
+            {[...Array(10)].map((_, i) => (
+              <img key={i} src={`/el.jpg`} alt={`Education ${i + 1}`} className="w-1/5 h-full object-cover flex-shrink-0" />
+            ))}
+            {[...Array(10)].map((_, i) => (
+              <img key={i + 10} src={`/el.jpg`} alt={`Education ${i + 11}`} className="w-1/5 h-full object-cover flex-shrink-0" />
+            ))}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/70"></div>
+          
+          {/* Login Card Overlay */}
+          <div className="absolute right-8 top-1/2 transform -translate-y-1/2">
+            <div className="glass-effect rounded-3xl p-8 max-w-sm animate-float">
+              <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                Welcome Back
+              </h2>
+              <p className="text-sm opacity-80 mb-6">Access your learning dashboard</p>
+              <Link
+                href="/login"
+                className="w-full inline-block px-8 py-4 rounded-full font-semibold text-lg transition-all duration-500 hover-lift bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 text-center"
+              >
+                Login
+              </Link>
+            </div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        {/* Main Content */}
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
+              Future Foundation
+            </h1>
+            <p className="text-lg sm:text-xl opacity-90 leading-relaxed max-w-3xl mx-auto">
+              Empowering minds, shaping futures through excellence in education. Join thousands of successful students in their journey to academic excellence.
+            </p>
+          </div>
+
+          {/* Stats Section */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
+              <div className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
+                5000+
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Students Enrolled</h3>
+              <p className="opacity-70">Active learners across all programs</p>
+            </div>
+            
+            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
+              <div className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
+                98%
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Success Rate</h3>
+              <p className="opacity-70">Students achieving their goals</p>
+            </div>
+            
+            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
+              <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+                50+
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Expert Educators</h3>
+              <p className="opacity-70">Qualified and experienced faculty</p>
+            </div>
+          </div>
+
+          {/* Features Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            <div className="p-8 rounded-3xl glass-effect hover-lift">
+              <div className="text-3xl mb-4">🎓</div>
+              <h3 className="text-xl font-semibold mb-4">Quality Education</h3>
+              <p className="opacity-80">Comprehensive curriculum designed by industry experts to ensure practical knowledge and theoretical understanding.</p>
+            </div>
+            
+            <div className="p-8 rounded-3xl glass-effect hover-lift">
+              <div className="text-3xl mb-4">🏆</div>
+              <h3 className="text-xl font-semibold mb-4">Proven Results</h3>
+              <p className="opacity-80">Track record of excellence with students consistently achieving top ranks in competitive examinations.</p>
+            </div>
+          </div>
+
+          {/* Testimonial Section */}
+          <div className="mb-16 text-center">
+            <div className="max-w-4xl mx-auto p-8 rounded-3xl glass-effect">
+              <div className="text-4xl mb-4">“</div>
+              <p className="text-lg italic mb-6 leading-relaxed">
+                Future Foundation transformed my approach to learning. The personalized attention and expert guidance helped me secure AIR 15 in JEE. The faculty's dedication and innovative teaching methods made complex concepts simple.
+              </p>
+              <div className="flex items-center justify-center space-x-4">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-purple-500">
+                  <img src="/stu.jpg" alt="Arjun Sharma" className="w-full h-full object-cover" />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-semibold">Arjun Sharma</h4>
+                  <p className="text-sm opacity-70">IIT JEE AIR 15, 2024</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Top Students Section */}
+          <div className="mb-16">
+            <h2 className="text-3xl font-bold text-center mb-4 bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
+              Our Top Achievers
+            </h2>
+            <p className="text-center opacity-70 mb-8">Meet our star performers who excelled in competitive exams</p>
+            <div className="relative">
+              <div className="overflow-hidden">
+                <div className="flex transition-transform duration-700 ease-out" id="students-carousel">
+                  {[0, 1, 2].map((slideIndex) => {
+                    const students = [
+                      // Slide 1
+                      [{ name: 'Arjun Sharma', achievement: 'IIT JEE AIR 15', score: '99.8%' },
+                       { name: 'Priya Patel', achievement: 'NEET AIR 8', score: '99.9%' },
+                       { name: 'Rahul Kumar', achievement: 'JEE Mains 100%ile', score: '99.7%' },
+                       { name: 'Sneha Gupta', achievement: 'CBSE Topper', score: '98.6%' },
+                       { name: 'Vikash Singh', achievement: 'State Rank 1', score: '99.2%' }],
+                      // Slide 2
+                      [{ name: 'Ananya Das', achievement: 'KVPY Scholar', score: '98.9%' },
+                       { name: 'Rohan Mehta', achievement: 'NTSE Winner', score: '99.1%' },
+                       { name: 'Kavya Reddy', achievement: 'Olympiad Gold', score: '98.4%' },
+                       { name: 'Aditya Jain', achievement: 'JEE Advanced AIR 25', score: '99.3%' },
+                       { name: 'Ishita Agarwal', achievement: 'AIIMS Qualifier', score: '99.0%' }],
+                      // Slide 3
+                      [{ name: 'Karan Verma', achievement: 'BITSAT 99%ile', score: '98.8%' },
+                       { name: 'Riya Bansal', achievement: 'CLAT AIR 12', score: '99.4%' },
+                       { name: 'Harsh Pandey', achievement: 'NDA Selected', score: '98.7%' },
+                       { name: 'Tanya Kapoor', achievement: 'CA Foundation Topper', score: '99.6%' },
+                       { name: 'Siddharth Roy', achievement: 'GATE AIR 18', score: '99.5%' }]
+                    ];
+                    
+                    return (
+                      <div key={slideIndex} className="w-full flex-shrink-0 flex justify-center space-x-4">
+                        {students[slideIndex].map((student, i) => (
+                          <div key={i} className="text-center group cursor-pointer">
+                            <div className="relative w-28 h-28 rounded-full overflow-hidden mb-4 mx-auto border-4 border-gradient-to-r from-purple-500 to-pink-500 p-1 group-hover:scale-105 transition-transform duration-300">
+                              <img src="/stu.jpg" alt={student.name} className="w-full h-full object-cover rounded-full" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full flex items-end justify-center pb-2">
+                                <span className="text-white text-xs font-bold">{student.score}</span>
+                              </div>
+                            </div>
+                            <h4 className="font-semibold text-sm mb-1">{student.name}</h4>
+                            <p className="text-xs opacity-70 leading-tight">{student.achievement}</p>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              
+              {/* Dots Navigation */}
+              <div className="flex justify-center mt-6 space-x-2">
+                {[0, 1, 2].map((dotIndex) => (
+                  <button
+                    key={dotIndex}
+                    className="w-3 h-3 rounded-full transition-all duration-300 carousel-dot"
+                    data-slide={dotIndex}
+                  ></button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+      <StudentsCarousel />
+      <CallButton />
     </div>
   );
 }
