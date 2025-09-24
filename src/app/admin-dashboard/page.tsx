@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     ));
   };
 
-  const addStudent = (name: string, className: string, phone: string) => {
+  const addStudent = (name: string, className: string, _phone: string) => {
     const newStudent = {
       id: Math.max(...students.map(s => s.id)) + 1,
       name,

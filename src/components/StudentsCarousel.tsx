@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 export default function StudentsCarousel() {
   useEffect(() => {
     let currentSlide = 0;
-    const totalSlides = 3;
     
     const updateCarousel = () => {
       const carousel = document.getElementById('students-carousel');

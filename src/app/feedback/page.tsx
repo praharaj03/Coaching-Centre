@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from '../../contexts/ThemeContext';
 import Navbar from '../../Navbar';
 import Footer from '../../Footer';
-import emailjs from '@emailjs/browser';
 
 export default function FeedbackPage() {
   const { isDark } = useTheme();
@@ -17,7 +16,7 @@ export default function FeedbackPage() {
     subject: '',
     message: ''
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
