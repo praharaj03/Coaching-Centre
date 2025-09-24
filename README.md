@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
@@ -39,3 +40,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 # Future-Foundation
 A online monitoring coaching website with MERN
 >>>>>>> cddefc0822b1f6c202a8ab92fa024cce4489200a
+=======
+# Coaching-Centre
+>>>>>>> 1a3b9cffa121bf3633df0af060299061e60c9eaf
