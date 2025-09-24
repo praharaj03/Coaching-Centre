@@ -61,7 +61,7 @@ export default function Footer() {
         
         <div className="mt-8 pt-6 border-t border-white/10 text-center">
           <p className="text-xs opacity-50">
-            © 2024 Future Foundation. Crafted with ❤️ by Abhisek Praharaj
+             2024 Future Foundation. Crafted with love by Abhisek Praharaj
           </p>
         </div>
       </div>
