@@ -38,6 +38,7 @@ export default function StudentsCarousel() {
     const handleTouchStart = (e: TouchEvent) => {
       startX = e.touches[0].clientX;
       isDragging = true;
+      e.preventDefault();
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
@@ -46,7 +47,7 @@ export default function StudentsCarousel() {
       const endX = e.changedTouches[0].clientX;
       const diffX = startX - endX;
       
-      if (Math.abs(diffX) > 50) {
+      if (Math.abs(diffX) > 30) {
         if (diffX > 0 && currentSlide < totalSlides - 1) {
           currentSlide++;
         } else if (diffX < 0 && currentSlide > 0) {
@@ -64,8 +65,8 @@ export default function StudentsCarousel() {
     
     document.addEventListener('click', handleDotClick);
     if (carousel) {
-      carousel.addEventListener('touchstart', handleTouchStart, { passive: true });
-      carousel.addEventListener('touchend', handleTouchEnd, { passive: true });
+      carousel.addEventListener('touchstart', handleTouchStart, { passive: false });
+      carousel.addEventListener('touchend', handleTouchEnd, { passive: false });
     }
     
     return () => {

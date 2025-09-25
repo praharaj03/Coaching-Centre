@@ -126,8 +126,8 @@ export default function RootPage() {
             </h2>
             <p className="text-center opacity-70 mb-8">Meet our star performers who excelled in competitive exams</p>
             <div className="relative">
-              <div className="overflow-hidden rounded-xl">
-                <div className="flex transition-transform duration-700 ease-out" id="students-carousel" style={{touchAction: 'pan-x'}}>
+              <div className="overflow-hidden rounded-xl touch-pan-x">
+                <div className="flex transition-transform duration-700 ease-out select-none" id="students-carousel">
                   {[0, 1, 2].map((slideIndex) => {
                     const students = [
                       // Slide 1
@@ -151,16 +151,16 @@ export default function RootPage() {
                     ];
                     
                     return (
-                      <div key={slideIndex} className="w-full flex-shrink-0 flex justify-center space-x-4">
+                      <div key={slideIndex} className="w-full flex-shrink-0 flex justify-center space-x-2 sm:space-x-4 px-4">
                         {students[slideIndex].map((student, i) => (
-                          <div key={i} className="text-center group cursor-pointer">
-                            <div className="relative w-28 h-28 rounded-full overflow-hidden mb-4 mx-auto border-4 border-gradient-to-r from-purple-500 to-pink-500 p-1 group-hover:scale-105 transition-transform duration-300">
+                          <div key={i} className="text-center group cursor-pointer flex-shrink-0 w-20 sm:w-28">
+                            <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-2 sm:mb-4 mx-auto border-2 sm:border-4 border-gradient-to-r from-purple-500 to-pink-500 p-1 group-hover:scale-105 transition-transform duration-300">
                               <img src="/stu.jpg" alt={student.name} className="w-full h-full object-cover rounded-full" />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full flex items-end justify-center pb-2">
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full flex items-end justify-center pb-1 sm:pb-2">
                                 <span className="text-white text-xs font-bold">{student.score}</span>
                               </div>
                             </div>
-                            <h4 className="font-semibold text-sm mb-1">{student.name}</h4>
+                            <h4 className="font-semibold text-xs sm:text-sm mb-1">{student.name}</h4>
                             <p className="text-xs opacity-70 leading-tight">{student.achievement}</p>
                           </div>
                         ))}
