@@ -5,6 +5,9 @@ import { useEffect } from 'react';
 export default function StudentsCarousel() {
   useEffect(() => {
     let currentSlide = 0;
+    let startX = 0;
+    let isDragging = false;
+    const totalSlides = 3;
     
     const updateCarousel = () => {
       const carousel = document.getElementById('students-carousel');
@@ -31,15 +34,46 @@ export default function StudentsCarousel() {
         updateCarousel();
       }
     };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.touches[0].clientX;
+      isDragging = true;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (!isDragging) return;
+      
+      const endX = e.changedTouches[0].clientX;
+      const diffX = startX - endX;
+      
+      if (Math.abs(diffX) > 50) {
+        if (diffX > 0 && currentSlide < totalSlides - 1) {
+          currentSlide++;
+        } else if (diffX < 0 && currentSlide > 0) {
+          currentSlide--;
+        }
+        updateCarousel();
+      }
+      
+      isDragging = false;
+    };
     
-    // Initialize
+    const carousel = document.getElementById('students-carousel');
+    
     updateCarousel();
     
-    // Add click listeners to dots
     document.addEventListener('click', handleDotClick);
+    if (carousel) {
+      carousel.addEventListener('touchstart', handleTouchStart, { passive: true });
+      carousel.addEventListener('touchend', handleTouchEnd, { passive: true });
+    }
     
     return () => {
       document.removeEventListener('click', handleDotClick);
+      if (carousel) {
+        carousel.removeEventListener('touchstart', handleTouchStart);
+        carousel.removeEventListener('touchend', handleTouchEnd);
+      }
     };
   }, []);
   

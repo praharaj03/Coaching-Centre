@@ -126,8 +126,8 @@ export default function RootPage() {
             </h2>
             <p className="text-center opacity-70 mb-8">Meet our star performers who excelled in competitive exams</p>
             <div className="relative">
-              <div className="overflow-hidden">
-                <div className="flex transition-transform duration-700 ease-out" id="students-carousel">
+              <div className="overflow-hidden rounded-xl">
+                <div className="flex transition-transform duration-700 ease-out" id="students-carousel" style={{touchAction: 'pan-x'}}>
                   {[0, 1, 2].map((slideIndex) => {
                     const students = [
                       // Slide 1
