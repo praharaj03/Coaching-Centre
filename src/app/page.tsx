@@ -1,6 +1,6 @@
 'use client';
 
-
+import { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
@@ -9,8 +9,15 @@ import StudentsCarousel from '../components/StudentsCarousel';
 import CallButton from '../components/CallButton';
 
 export default function RootPage() {
-
+  const [isMobile, setIsMobile] = useState(false);
   const { isDark } = useTheme();
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   return (
     <div className={`min-h-screen flex flex-col ${
@@ -152,7 +159,7 @@ export default function RootPage() {
                     
                     return (
                       <div key={slideIndex} className="w-full flex-shrink-0 flex justify-center space-x-2 sm:space-x-4 px-4">
-                        {students[slideIndex].map((student, i) => (
+                        {students[slideIndex].slice(0, isMobile ? 3 : 5).map((student, i) => (
                           <div key={i} className="text-center group cursor-pointer flex-shrink-0 w-20 sm:w-28">
                             <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-2 sm:mb-4 mx-auto border-2 sm:border-4 border-gradient-to-r from-purple-500 to-pink-500 p-1 group-hover:scale-105 transition-transform duration-300">
                               <img src="/stu.jpg" alt={student.name} className="w-full h-full object-cover rounded-full" />
