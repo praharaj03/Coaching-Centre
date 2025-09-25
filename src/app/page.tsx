@@ -19,7 +19,7 @@ export default function RootPage() {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section with Carousel */}
-        <div className="relative h-96 overflow-hidden mb-12">
+        <div className="relative h-64 sm:h-80 lg:h-96 overflow-hidden mb-8 sm:mb-12">
           <div className="absolute inset-0 flex animate-scroll">
             {[...Array(10)].map((_, i) => (
               <img key={i} src={`/el.jpg`} alt={`Education ${i + 1}`} className="w-1/5 h-full object-cover flex-shrink-0" />
@@ -30,16 +30,16 @@ export default function RootPage() {
           </div>
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/70"></div>
           
-          {/* Login Card Overlay */}
-          <div className="absolute right-8 top-1/2 transform -translate-y-1/2">
-            <div className="glass-effect rounded-3xl p-8 max-w-sm animate-float">
-              <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          {/* Login Card Overlay - Mobile Responsive */}
+          <div className="absolute inset-x-4 bottom-4 sm:right-8 sm:top-1/2 sm:transform sm:-translate-y-1/2 sm:inset-x-auto">
+            <div className="glass-effect rounded-2xl sm:rounded-3xl p-4 sm:p-8 max-w-sm mx-auto sm:mx-0 animate-float">
+              <h2 className="text-lg sm:text-2xl font-bold mb-2 sm:mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                 Welcome Back
               </h2>
-              <p className="text-sm opacity-80 mb-6">Access your learning dashboard</p>
+              <p className="text-xs sm:text-sm opacity-80 mb-4 sm:mb-6">Access your learning dashboard</p>
               <Link
                 href="/login"
-                className="w-full inline-block px-8 py-4 rounded-full font-semibold text-lg transition-all duration-500 hover-lift bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 text-center"
+                className="w-full inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg transition-all duration-500 hover-lift bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 text-center min-h-[44px] flex items-center justify-center"
               >
                 Login
               </Link>
@@ -49,11 +49,11 @@ export default function RootPage() {
 
         {/* Main Content */}
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
+          <div className="text-center mb-12 sm:mb-16 px-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent leading-tight">
               Future Foundation
             </h1>
-            <p className="text-lg sm:text-xl opacity-90 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl opacity-90 leading-relaxed max-w-3xl mx-auto px-2">
               Empowering minds, shaping futures through excellence in education. Join thousands of successful students in their journey to academic excellence.
             </p>
           </div>

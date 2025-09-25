@@ -17,6 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Future Foundation - Excellence in Education",
   description: "Empowering minds, shaping futures through excellence in education. Join thousands of successful students in their journey to academic excellence.",
+  viewport: "width=device-width, initial-scale=1",
 };
 
 export default function RootLayout({
