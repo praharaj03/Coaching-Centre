@@ -1,152 +1,40 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useTheme } from '../../contexts/ThemeContext';
-import Navbar from '../../Navbar';
-import Footer from '../../Footer';
+import StaffPage from '@/components/StaffPage';
+import { useRecords } from '@/contexts/RecordsContext';
+import { attendancePercent, monthlyAttendance } from '@/lib/records';
 
 export default function AcademicRecordsPage() {
-  const { isDark } = useTheme();
-  const router = useRouter();
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
-  const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
+  const { students } = useRecords();
+  const [studentId, setStudentId] = useState('');
+  const [month, setMonth] = useState(() => `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`);
+  const student = students.find(student => student.id === studentId) ?? students[0];
+  const [year, monthNumber] = month.split('-').map(Number);
+  const days = student && year >= 1900 && year <= 2100 && monthNumber >= 1 && monthNumber <= 12 ? monthlyAttendance(student, year, monthNumber - 1) : [];
+  const recorded = days.filter(day => day.present !== undefined);
+  const present = recorded.filter(day => day.present).length;
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-
-  const students = [
-    { name: 'John Smith', attendance: 85 },
-    { name: 'Sarah Johnson', attendance: 92 },
-    { name: 'Mike Davis', attendance: 78 },
-    { name: 'Emily Brown', attendance: 95 },
-    { name: 'David Wilson', attendance: 88 }
-  ];
-
-  const generateMonthlyAttendance = (month: string) => {
-    const daysInMonth = new Date(2024, months.indexOf(month) + 1, 0).getDate();
-    const attendance = [];
-    for (let day = 1; day <= daysInMonth; day++) {
-      attendance.push({
-        day,
-        present: Math.random() > 0.3 // 70% chance of being present
-      });
-    }
-    return attendance;
-  };
-
-  return (
-    <div className={`min-h-screen flex flex-col ${
-      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-    }`}>
-      <Navbar />
-      <div className="flex-1 container mx-auto px-4 py-12">
-        <button 
-          onClick={() => router.back()}
-          className="mb-6 cool-back-btn"
-        >
-          <span className="bending-arrow">↩</span>
-          Back
-        </button>
-        
-        <h1 className="text-4xl font-bold text-center mb-8 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Academic Records</h1>
-        
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {students.map((student, index) => (
-              <div key={index} className="p-6 rounded-2xl glass-effect hover-lift">
-                <h3 className="text-lg font-semibold mb-4">{student.name}</h3>
-                
-                <div className="mb-4">
-                  <div className="flex justify-between mb-2">
-                    <span>Overall Attendance</span>
-                    <span>{student.attendance}%</span>
-                  </div>
-                  <div className={`w-full h-3 border rounded ${isDark ? 'border-white' : 'border-black'}`}>
-                    <div 
-                      className={`h-full rounded ${isDark ? 'bg-white' : 'bg-black'}`}
-                      style={{ width: `${student.attendance}%` }}
-                    ></div>
-                  </div>
-                </div>
-                
-                <button
-                  onClick={() => setSelectedStudent(selectedStudent === student.name ? null : student.name)}
-                  className={`w-full p-2 border rounded transition-colors ${
-                    isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white'
-                  }`}
-                >
-                  {selectedStudent === student.name ? 'Hide Monthly View' : 'View Monthly Attendance'}
-                </button>
-                
-                {selectedStudent === student.name && (
-                  <div className="mt-4">
-                    <h4 className="font-semibold mb-3">Select Month:</h4>
-                    <div className="grid grid-cols-3 gap-2">
-                      {months.map((month) => (
-                        <button
-                          key={month}
-                          onClick={() => setSelectedMonth(selectedMonth === month ? null : month)}
-                          className={`p-2 text-xs border rounded transition-colors ${
-                            selectedMonth === month
-                              ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                              : (isDark ? 'border-gray-600 hover:border-white' : 'border-gray-300 hover:border-black')
-                          }`}
-                        >
-                          {month.slice(0, 3)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          
-          {selectedMonth && selectedStudent && (
-            <div className="p-6 rounded-2xl glass-effect hover-lift">
-              <h3 className="text-xl font-semibold mb-4">
-                {selectedStudent} - {selectedMonth} 2024
-              </h3>
-              
-              <div className="grid grid-cols-7 gap-2">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                  <div key={day} className="text-center font-semibold p-2">
-                    {day}
-                  </div>
-                ))}
-                
-                {generateMonthlyAttendance(selectedMonth).map((dayData) => (
-                  <div
-                    key={dayData.day}
-                    className={`text-center p-2 rounded border ${
-                      dayData.present
-                        ? 'bg-green-500 text-white border-green-500'
-                        : 'bg-red-500 text-white border-red-500'
-                    }`}
-                  >
-                    {dayData.day}
-                  </div>
-                ))}
-              </div>
-              
-              <div className="mt-4 flex justify-center gap-6">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-green-500 rounded"></div>
-                  <span>Present</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-red-500 rounded"></div>
-                  <span>Absent</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-      <Footer />
+  return <StaffPage title="Academic Records">
+    <div className="grid sm:grid-cols-2 gap-4 mb-6">
+      <label>Student<select value={student?.id ?? ''} onChange={event => setStudentId(event.target.value)} className="form-control mt-2">
+        {!students.length && <option value="">No students yet</option>}{students.map(student => <option key={student.id} value={student.id}>{student.name} · {student.class}</option>)}
+      </select></label>
+      <label>Month<input type="month" min="1900-01" max="2100-12" value={month} onChange={event => setMonth(event.target.value)} className="form-control mt-2" /></label>
     </div>
-  );
+    {student ? <section className="glass-effect attendance-calendar p-4 sm:p-6 rounded-2xl">
+      <h2 className="text-xl font-semibold mb-2">{student.name} · {month}</h2>
+      <p className="mb-2">{recorded.length ? `${present} present, ${recorded.length - present} absent · ${Math.round(present / recorded.length * 100)}% attendance` : 'No attendance recorded for this month.'}</p>
+      <p className="mb-6 text-sm opacity-75">Overall: {attendancePercent(student) === null ? 'No records yet' : `${attendancePercent(student)}%`} · Only recorded days count toward attendance.</p>
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => <div key={day} className="text-center text-xs sm:text-sm p-2 font-semibold">{day}</div>)}
+        {days.length > 0 && Array.from({ length: new Date(year, monthNumber - 1, 1).getDay() }, (_, index) => <div key={`offset-${index}`} aria-hidden="true" />)}
+        {days.map(day => <div key={day.day} aria-label={`${month}-${day.day}: ${day.present === undefined ? 'Not recorded' : day.present ? 'Present' : 'Absent'}`}
+          className={`attendance-day text-center rounded-lg py-3 border ${day.present === undefined ? 'not-recorded' : day.present ? 'is-present' : 'is-absent'}`}>
+          <span>{day.day}</span><span className="block text-xs">{day.present === undefined ? '–' : day.present ? 'P' : 'A'}</span>
+        </div>)}
+      </div>
+      <p className="mt-5 text-sm opacity-75">P = Present · A = Absent · – = Not recorded</p>
+    </section> : <p className="glass-effect rounded-xl p-6">No students yet. Add students in the admin dashboard to start recording attendance.</p>}
+  </StaffPage>;
 }

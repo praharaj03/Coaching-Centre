@@ -1,55 +1,18 @@
-# Email Setup Instructions
+# Configure feedback delivery
 
-## Quick Setup with EmailJS (Recommended)
+Add these server-only values to `.env.local`, preserving your existing values:
 
-1. **Go to EmailJS.com**
-   - Sign up for free account
-   - Verify your email
-
-2. **Create Email Service**
-   - Add Gmail service
-   - Connect your Gmail (abhisekpraharaj246@gmail.com)
-
-3. **Create Email Template**
-   - Template content:
-   ```
-   Subject: Website Feedback: {{subject}}
-   
-   New feedback received:
-   
-   Name: {{from_name}}
-   Email: {{from_email}}
-   Rating: {{rating}}
-   Subject: {{subject}}
-   
-   Message:
-   {{message}}
-   ```
-
-4. **Get Your IDs**
-   - Service ID (e.g., service_8x7y9z1)
-   - Template ID (e.g., template_abc123)
-   - User ID (e.g., user_xyz789)
-
-5. **Update Code**
-   - Replace the IDs in `/src/app/feedback/page.tsx`:
-   ```javascript
-   await emailjs.send(
-     'YOUR_SERVICE_ID',
-     'YOUR_TEMPLATE_ID', 
-     templateParams,
-     'YOUR_USER_ID'
-   );
-   ```
-
-## Alternative: Simple mailto (No setup required)
-
-Replace the handleSubmit function with:
-```javascript
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
-  const subject = encodeURIComponent(`Website Feedback: ${formData.subject}`);
-  const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\nRating: ${rating}/5 stars\nMessage: ${formData.message}`);
-  window.location.href = `mailto:abhisekpraharaj246@gmail.com?subject=${subject}&body=${body}`;
-};
+```dotenv
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-user
+SMTP_PASSWORD=your-smtp-password
+FEEDBACK_FROM=verified-sender@example.com
+FEEDBACK_TO=feedback-inbox@example.com
 ```
+
+Use the SMTP provider's hostname, credentials, and verified sender address. Port 465 uses implicit TLS; other ports require STARTTLS. For Gmail, use an app password if required by your account. Restart the development server after editing the environment. Configure the same settings in your production host.
+
+Submit a test from `/feedback` after configuring the service. A success message means the SMTP server accepted the email; check the recipient's inbox and spam folder to confirm final delivery. If sending fails, the form preserves its contents and offers a direct email link.
+
+The visitor's email is set as `Reply-To`; the verified sender remains `From`. The endpoint accepts only bounded text fields and a rating from 0 to 5. It applies an instance-local rate limit of three submissions per email and thirty total submissions per fifteen minutes. Use a shared abuse-prevention service for deployments with multiple server processes.

@@ -1,329 +1,92 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useTheme } from '../../contexts/ThemeContext';
-import Navbar from '../../Navbar';
-import Footer from '../../Footer';
-import ProtectedRoute from '../../components/ProtectedRoute';
+import { useState, type FormEvent } from 'react';
+import StaffPage from '@/components/StaffPage';
+import { useRecords } from '@/contexts/RecordsContext';
+import { dateKey, type Campus } from '@/lib/records';
+import Icon from '@/components/Icon';
+
+const tabs = [
+  ['attendance', 'Attendance'], ['student-fees', 'Student Fees'], ['teacher-salary', 'Teacher Salary'],
+  ['manage-students', 'Manage Students'], ['manage-teachers', 'Manage Teachers'],
+] as const;
+type Tab = typeof tabs[number][0];
 
 export default function AdminDashboard() {
-  const { isDark } = useTheme();
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState('attendance');
+  const { students, teachers, mutate, isLoading, isSaving } = useRecords();
+  const [activeTab, setActiveTab] = useState<Tab>('attendance');
+  const [selectedDate, setSelectedDate] = useState(dateKey());
+  const [query, setQuery] = useState('');
+  const [notice, setNotice] = useState('');
+  const disabled = isSaving || isLoading;
+  const filteredStudents = students.filter(student => `${student.name} ${student.class}`.toLowerCase().includes(query.toLowerCase()));
+  const filteredTeachers = teachers.filter(teacher => `${teacher.name} ${teacher.subject}`.toLowerCase().includes(query.toLowerCase()));
+  const managingStudents = activeTab === 'manage-students';
+  const managing = managingStudents || activeTab === 'manage-teachers';
 
-  const [students, setStudents] = useState([
-    { id: 1, name: 'John Smith', class: '10th Grade', attendance: false, feePaid: true },
-    { id: 2, name: 'Sarah Johnson', class: '12th Grade', attendance: false, feePaid: false },
-    { id: 3, name: 'Mike Davis', class: '11th Grade', attendance: false, feePaid: true },
-    { id: 4, name: 'Emily Brown', class: '9th Grade', attendance: false, feePaid: false },
-    { id: 5, name: 'David Wilson', class: '10th Grade', attendance: false, feePaid: true }
-  ]);
-
-  const [teachers, setTeachers] = useState([
-    { id: 1, name: 'Dr. Alice Johnson', subject: 'Mathematics', salaryPaid: true },
-    { id: 2, name: 'Prof. Robert Smith', subject: 'Physics', salaryPaid: false },
-    { id: 3, name: 'Ms. Sarah Davis', subject: 'Chemistry', salaryPaid: true },
-    { id: 4, name: 'Mr. Michael Brown', subject: 'Biology', salaryPaid: false },
-    { id: 5, name: 'Dr. Emily Wilson', subject: 'English', salaryPaid: true }
-  ]);
-
-  const toggleStudentAttendance = (id: number) => {
-    setStudents(students.map(student => 
-      student.id === id ? { ...student, attendance: !student.attendance } : student
-    ));
+  const addRecord = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '');
+    const campus = data.get('campus') as Campus;
+    const contact = String(data.get('contact') || '');
+    const detail = String(data.get('detail') || '');
+    const saved = await mutate(managingStudents
+      ? { type: 'add-student', name, campus, phone: contact, className: detail }
+      : { type: 'add-teacher', name, campus, contact, subject: detail });
+    if (saved) { form.reset(); setNotice(`${name.trim()} added.`); }
   };
 
-  const toggleStudentFee = (id: number) => {
-    setStudents(students.map(student => 
-      student.id === id ? { ...student, feePaid: !student.feePaid } : student
-    ));
-  };
-
-  const toggleTeacherSalary = (id: number) => {
-    setTeachers(teachers.map(teacher => 
-      teacher.id === id ? { ...teacher, salaryPaid: !teacher.salaryPaid } : teacher
-    ));
-  };
-
-  const addStudent = (name: string, className: string) => {
-    const newStudent = {
-      id: Math.max(...students.map(s => s.id)) + 1,
-      name,
-      class: className,
-      attendance: false,
-      feePaid: false
-    };
-    setStudents([...students, newStudent]);
-  };
-
-  const deleteStudent = (id: number) => {
-    setStudents(students.filter(student => student.id !== id));
-  };
-
-  const addTeacher = (name: string, subject: string) => {
-    const newTeacher = {
-      id: Math.max(...teachers.map(t => t.id)) + 1,
-      name,
-      subject,
-      salaryPaid: false
-    };
-    setTeachers([...teachers, newTeacher]);
-  };
-
-  const deleteTeacher = (id: number) => {
-    setTeachers(teachers.filter(teacher => teacher.id !== id));
-  };
-
-  return (
-    <ProtectedRoute>
-      <div className={`min-h-screen flex flex-col ${
-        isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-      }`}>
-      <Navbar />
-      <div className="flex-1 container mx-auto px-4 py-12">
-        <button 
-          onClick={() => router.back()}
-          className="mb-6 cool-back-btn"
-        >
-          <span className="bending-arrow">↩</span>
-          Back
-        </button>
-        
-        <h1 className="text-4xl font-bold text-center mb-8 bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">Admin Dashboard</h1>
-        
-        <div className="flex justify-center mb-8">
-          <div className="flex flex-wrap rounded-lg glass-effect p-2">
-            <button
-              onClick={() => setActiveTab('attendance')}
-              className={`px-4 py-2 sm:px-6 sm:py-3 transition-colors text-sm sm:text-base ${
-                activeTab === 'attendance'
-                  ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                  : (isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100')
-              }`}
-            >
-              Attendance
-            </button>
-            <button
-              onClick={() => setActiveTab('student-fees')}
-              className={`px-4 py-2 sm:px-6 sm:py-3 border-l transition-colors text-sm sm:text-base ${
-                isDark ? 'border-white' : 'border-black'
-              } ${
-                activeTab === 'student-fees'
-                  ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                  : (isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100')
-              }`}
-            >
-              Student Fees
-            </button>
-            <button
-              onClick={() => setActiveTab('teacher-salary')}
-              className={`px-4 py-2 sm:px-6 sm:py-3 border-l transition-colors text-sm sm:text-base ${
-                isDark ? 'border-white' : 'border-black'
-              } ${
-                activeTab === 'teacher-salary'
-                  ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                  : (isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100')
-              }`}
-            >
-              Teacher Salary
-            </button>
-            <button
-              onClick={() => setActiveTab('manage-students')}
-              className={`px-4 py-2 sm:px-6 sm:py-3 border-l transition-colors text-sm sm:text-base ${
-                isDark ? 'border-white' : 'border-black'
-              } ${
-                activeTab === 'manage-students'
-                  ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                  : (isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100')
-              }`}
-            >
-              Manage Students
-            </button>
-            <button
-              onClick={() => setActiveTab('manage-teachers')}
-              className={`px-4 py-2 sm:px-6 sm:py-3 border-l transition-colors text-sm sm:text-base ${
-                isDark ? 'border-white' : 'border-black'
-              } ${
-                activeTab === 'manage-teachers'
-                  ? (isDark ? 'bg-white text-black' : 'bg-black text-white')
-                  : (isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100')
-              }`}
-            >
-              Manage Teachers
-            </button>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto">
-          {activeTab === 'attendance' && (
-            <div>
-              <h2 className="text-2xl font-semibold mb-6">Mark Student Attendance</h2>
-              <div className="grid gap-4">
-                {students.map((student) => (
-                  <div key={student.id} className={`flex items-center justify-between p-4 border ${
-                    isDark ? 'border-white' : 'border-black'
-                  }`}>
-                    <div>
-                      <h3 className="font-semibold">{student.name}</h3>
-                      <p className="text-sm opacity-70">{student.class}</p>
-                    </div>
-                    <button
-                      onClick={() => toggleStudentAttendance(student.id)}
-                      className={`px-4 py-2 border transition-colors ${
-                        student.attendance
-                          ? 'bg-green-600 text-white border-green-600'
-                          : (isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white')
-                      }`}
-                    >
-                      {student.attendance ? 'Present' : 'Mark Present'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'student-fees' && (
-            <div>
-              <h2 className="text-2xl font-semibold mb-6">Student Fee Status</h2>
-              <div className="grid gap-4">
-                {students.map((student) => (
-                  <div key={student.id} className={`flex items-center justify-between p-4 border ${
-                    isDark ? 'border-white' : 'border-black'
-                  }`}>
-                    <div>
-                      <h3 className="font-semibold">{student.name}</h3>
-                      <p className="text-sm opacity-70">{student.class}</p>
-                    </div>
-                    <button
-                      onClick={() => toggleStudentFee(student.id)}
-                      className={`px-4 py-2 border transition-colors ${
-                        student.feePaid
-                          ? 'bg-green-600 text-white border-green-600'
-                          : 'bg-red-600 text-white border-red-600'
-                      }`}
-                    >
-                      {student.feePaid ? 'Paid' : 'Unpaid'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'teacher-salary' && (
-            <div>
-              <h2 className="text-2xl font-semibold mb-6">Teacher Salary Status</h2>
-              <div className="grid gap-4">
-                {teachers.map((teacher) => (
-                  <div key={teacher.id} className={`flex items-center justify-between p-4 border ${
-                    isDark ? 'border-white' : 'border-black'
-                  }`}>
-                    <div>
-                      <h3 className="font-semibold">{teacher.name}</h3>
-                      <p className="text-sm opacity-70">{teacher.subject}</p>
-                    </div>
-                    <button
-                      onClick={() => toggleTeacherSalary(teacher.id)}
-                      className={`px-4 py-2 border transition-colors ${
-                        teacher.salaryPaid
-                          ? 'bg-green-600 text-white border-green-600'
-                          : 'bg-red-600 text-white border-red-600'
-                      }`}
-                    >
-                      {teacher.salaryPaid ? 'Paid' : 'Unpaid'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'manage-students' && (
-            <div>
-              <h2 className="text-2xl font-semibold mb-6">Manage Students</h2>
-              
-              <div className={`p-6 border rounded-lg mb-6 ${isDark ? 'border-white' : 'border-black'}`}>
-                <h3 className="text-lg font-semibold mb-4">Add New Student</h3>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.target as HTMLFormElement);
-                  addStudent(
-                    formData.get('name') as string,
-                    formData.get('class') as string
-                  );
-                  (e.target as HTMLFormElement).reset();
-                }} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <input name="name" placeholder="Student Name" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
-                  <input name="class" placeholder="Class" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
-
-                  <button type="submit" className={`p-2 border rounded transition-colors ${isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white'}`}>Add Student</button>
-                </form>
-              </div>
-              
-              <div className="grid gap-4">
-                {students.map((student) => (
-                  <div key={student.id} className={`flex items-center justify-between p-4 border rounded ${isDark ? 'border-white' : 'border-black'}`}>
-                    <div>
-                      <h3 className="font-semibold">{student.name}</h3>
-                      <p className="text-sm opacity-70">{student.class}</p>
-                    </div>
-                    <button
-                      onClick={() => deleteStudent(student.id)}
-                      className="px-4 py-2 bg-red-600 text-white border border-red-600 rounded transition-colors hover:bg-red-700"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'manage-teachers' && (
-            <div>
-              <h2 className="text-2xl font-semibold mb-6">Manage Teachers</h2>
-              
-              <div className={`p-6 border rounded-lg mb-6 ${isDark ? 'border-white' : 'border-black'}`}>
-                <h3 className="text-lg font-semibold mb-4">Add New Teacher</h3>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.target as HTMLFormElement);
-                  addTeacher(
-                    formData.get('name') as string,
-                    formData.get('subject') as string
-                  );
-                  (e.target as HTMLFormElement).reset();
-                }} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <input name="name" placeholder="Teacher Name" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
-                  <input name="subject" placeholder="Subject" required className={`p-2 border rounded ${isDark ? 'bg-gray-800 border-white text-white' : 'bg-white border-black'}`} />
-                  <button type="submit" className={`p-2 border rounded transition-colors ${isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white'}`}>Add Teacher</button>
-                </form>
-              </div>
-              
-              <div className="grid gap-4">
-                {teachers.map((teacher) => (
-                  <div key={teacher.id} className={`flex items-center justify-between p-4 border rounded ${isDark ? 'border-white' : 'border-black'}`}>
-                    <div>
-                      <h3 className="font-semibold">{teacher.name}</h3>
-                      <p className="text-sm opacity-70">{teacher.subject}</p>
-                    </div>
-                    <button
-                      onClick={() => deleteTeacher(teacher.id)}
-                      className="px-4 py-2 bg-red-600 text-white border border-red-600 rounded transition-colors hover:bg-red-700"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+  return <StaffPage title="Admin Dashboard" adminOnly>
+    <div className="grid sm:grid-cols-3 gap-4 mb-8">
+      {[['Students', students.length], ['Teachers', teachers.length], ['Unpaid student fees', students.filter(student => !student.feePaid).length]].map(([label, count]) =>
+        <div className="panel overview-stat" key={label}><div className="stat-top"><span>{label}</span><Icon name={label === 'Students' ? 'users' : label === 'Teachers' ? 'cap' : 'wallet'} size={20} /></div><strong>{count}</strong><span>{label === 'Unpaid student fees' ? 'Records needing a follow-up' : 'Across both campuses'}</span></div>)}
+    </div>
+    <div role="tablist" aria-label="Administration" className="flex flex-wrap gap-2 mb-6">
+      {tabs.map(([id, label], index) => <button key={id} id={`tab-${id}`} role="tab" tabIndex={activeTab === id ? 0 : -1} aria-selected={activeTab === id} aria-controls="admin-panel" onClick={() => { setActiveTab(id); setQuery(''); setNotice(''); }} onKeyDown={event => {
+        const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+        if (next === null) return;
+        event.preventDefault(); setActiveTab(tabs[next][0]); setQuery(''); setNotice(''); document.getElementById(`tab-${tabs[next][0]}`)?.focus();
+      }}>{label}</button>)}
+    </div>
+    <section id="admin-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+      <h2 className="text-xl font-semibold mb-5">{tabs.find(([id]) => id === activeTab)?.[1]}</h2>
+      {activeTab === 'attendance' && <label className="block max-w-xs mb-6">Attendance date
+        <input type="date" required value={selectedDate} max={dateKey()} onChange={event => setSelectedDate(event.target.value)} className="form-control mt-2" />
+      </label>}
+      {managing && <form key={activeTab} onSubmit={addRecord} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 rounded-xl glass-effect p-5 mb-6">
+        <label>Name<input name="name" required maxLength={100} className="form-control mt-2" /></label>
+        <label>{managingStudents ? 'Class' : 'Subject'}<input name="detail" required maxLength={60} className="form-control mt-2" /></label>
+        <label>Phone (optional)<input name="contact" type="tel" maxLength={40} className="form-control mt-2" /></label>
+        <label>Campus<select name="campus" className="form-control mt-2"><option>Main Campus</option><option>Branch Campus</option></select></label>
+        <button disabled={disabled} type="submit" className="self-end button-primary">{isSaving ? 'Saving…' : `Add ${managingStudents ? 'Student' : 'Teacher'}`}<Icon name="arrow" size={16} /></button>
+      </form>}
+      <p role="status" className="mb-4 text-green-500">{notice}</p>
+      <label className="block mb-6">Search records<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name, class or subject" className="form-control mt-2" /></label>
+      <div className="space-y-3">
+        {(activeTab === 'teacher-salary' || activeTab === 'manage-teachers') ? filteredTeachers.map(teacher =>
+          <div key={teacher.id} className="flex flex-wrap gap-4 justify-between items-center p-5 rounded-xl glass-effect">
+            <div><h3 className="font-semibold">{teacher.name}</h3><p className="text-sm opacity-75">{teacher.subject} · {teacher.campus}</p></div>
+            {activeTab === 'manage-teachers' ? <button disabled={disabled} className="action-danger" onClick={async () => {
+              if (window.confirm(`Delete ${teacher.name}? This removes their record.`) && await mutate({ type: 'delete-teacher', id: teacher.id })) setNotice('Teacher deleted.');
+            }}>Delete</button> : <button disabled={disabled} className="action-button" aria-pressed={teacher.salaryPaid} onClick={() => void mutate({ type: 'teacher-salary', id: teacher.id, paid: !teacher.salaryPaid })}>{teacher.salaryPaid ? 'Paid · Mark unpaid' : 'Unpaid · Mark paid'}</button>}
+          </div>) : filteredStudents.map(student => {
+          const present = student.attendance[selectedDate];
+          return <div key={student.id} className="flex flex-wrap gap-4 justify-between items-center p-5 rounded-xl glass-effect">
+            <div><h3 className="font-semibold">{student.name}</h3><p className="text-sm opacity-75">{student.class} · {student.campus}</p></div>
+            {activeTab === 'attendance' ? <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm mr-2">{present === undefined ? 'Not recorded' : present ? 'Present' : 'Absent'}</span>
+              <button disabled={disabled || !selectedDate} aria-pressed={present === true} className="action-button" onClick={() => void mutate({ type: 'attendance', id: student.id, date: selectedDate, present: true })}>Present</button>
+              <button disabled={disabled || !selectedDate} aria-pressed={present === false} className="action-button" onClick={() => void mutate({ type: 'attendance', id: student.id, date: selectedDate, present: false })}>Absent</button>
+            </div> : activeTab === 'student-fees' ? <button disabled={disabled} className="action-button" aria-pressed={student.feePaid} onClick={() => void mutate({ type: 'student-fee', id: student.id, paid: !student.feePaid })}>{student.feePaid ? 'Paid · Mark unpaid' : 'Unpaid · Mark paid'}</button> :
+              <button disabled={disabled} className="action-danger" onClick={async () => {
+                if (window.confirm(`Delete ${student.name}? This also removes their attendance history.`) && await mutate({ type: 'delete-student', id: student.id })) setNotice('Student deleted.');
+              }}>Delete</button>}
+          </div>;
+        })}
+        {!isLoading && !(activeTab === 'teacher-salary' || activeTab === 'manage-teachers' ? filteredTeachers.length : filteredStudents.length) && <p className="p-6 glass-effect rounded-xl">No records found. Add a student or teacher using the management tabs.</p>}
       </div>
-      <Footer />
-      </div>
-    </ProtectedRoute>
-  );
+    </section>
+  </StaffPage>;
 }

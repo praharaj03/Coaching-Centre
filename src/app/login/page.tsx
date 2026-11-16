@@ -1,112 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../../contexts/AuthContext';
-import { useTheme } from '../../contexts/ThemeContext';
+import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
+import Brand from '@/components/Brand';
+import Icon from '@/components/Icon';
+import { contactEmail } from '@/lib/programmes';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const router = useRouter();
-
-  const validCredentials = [
-    { email: 'admin@futurefoundation.edu', password: 'admin123' },
-    { email: 'teacher@futurefoundation.edu', password: 'teacher123' }
-  ];
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const isValid = validCredentials.some(
-      cred => cred.email === email && cred.password === password
-    );
-    
-    if (isValid) {
-      login();
-      router.push('/home');
-    } else {
-      setError('Invalid email or password');
-    }
-  };
-
-  return (
-    <div className={`min-h-screen flex items-center justify-center ${
-      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-    }`}>
-      <div className="w-full max-w-md p-8 rounded-3xl glass-effect shadow-2xl hover-lift">
-        <div className="flex justify-between items-center mb-6">
-          <button 
-            onClick={() => router.push('/')}
-            className={`px-4 py-2 rounded-full border transition-colors ${
-              isDark ? 'border-white hover:bg-white hover:text-black' : 'border-black hover:bg-black hover:text-white'
-            }`}
-          >
-            ← Home
-          </button>
-          
-          <button
-            onClick={toggleTheme}
-            className={`p-2 transition-all duration-300 ${
-              isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100'
-            }`}
-          >
-            <span className={isDark ? 'text-white' : 'text-black'}>
-              {isDark ? '☀' : '☾'}
-            </span>
-          </button>
-        </div>
-        
-        <h1 className="text-3xl font-bold text-center mb-8 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Login</h1>
-        
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-            {error}
-          </div>
-        )}
-        
-        <form onSubmit={handleLogin} className="space-y-6">
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className={`w-full p-4 rounded-lg border-2 outline-none transition-colors ${
-              isDark ? 'bg-gray-800 border-gray-600 text-white focus:border-white' : 'bg-white border-gray-300 focus:border-black'
-            }`}
-          />
-          
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className={`w-full p-4 rounded-lg border-2 outline-none transition-colors ${
-              isDark ? 'bg-gray-800 border-gray-600 text-white focus:border-white' : 'bg-white border-gray-300 focus:border-black'
-            }`}
-          />
-          
-          <button
-            type="submit"
-            className="w-full p-4 rounded-xl font-semibold transition-all duration-500 shadow-lg hover:shadow-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 hover-lift relative overflow-hidden group"
-          >
-            <span className="relative z-10">Login</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-          </button>
-        </form>
-        
-        <div className={`mt-8 p-4 rounded-xl text-sm glass-effect ${
-          isDark ? 'text-gray-300' : 'text-gray-700'
-        }`}>
-          <p className="font-semibold mb-2 text-purple-600">Demo Credentials:</p>
-          <p className="mb-1">Admin: admin@futurefoundation.edu / admin123</p>
-          <p>Teacher: teacher@futurefoundation.edu / teacher123</p>
-        </div>
-      </div>
-    </div>
-  );
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setError(''); setIsSubmitting(true);
+    try { await login(email.trim(), password); router.replace('/home'); router.refresh(); }
+    catch (error) { setError(error instanceof Error ? error.message : 'Login failed. Please try again.'); }
+    finally { setIsSubmitting(false); }
+  }
+  return <main id="main-content" className="auth-layout"><section className="auth-story"><div><Brand /></div><div><p className="eyebrow">THE PEOPLE BEHIND THE PROGRESS</p><h2>Great learning<br />starts with<br /><span>great support.</span></h2><p>Your workspace for the everyday details that help your students do extraordinary things.</p><div className="hero-note"><span className="mini-icon"><Icon name="check" size={14} /></span>One centre. One connected community.</div></div><span className="auth-story-footer">FUTURE FOUNDATION · COACHING &amp; LEARNING</span></section>
+    <section className="auth-form-side"><div className="auth-form"><Link href="/" className="auth-back">← Back to the website</Link><p className="eyebrow">STAFF PORTAL</p><h1>Welcome back.</h1><p>Sign in to manage your centre and keep learning moving forward.</p>{error && <div role="alert" className="error-message">{error}</div>}
+      <form onSubmit={handleLogin} aria-busy={isSubmitting}><label htmlFor="login-email">Email<input id="login-email" type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required className="form-control" placeholder="you@example.com" /></label><label htmlFor="login-password">Password<input id="login-password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required className="form-control" placeholder="Enter your password" /></label><button type="submit" disabled={isSubmitting} className="button-primary">{isSubmitting ? 'Signing in…' : 'Login'}<Icon name="arrow" size={18} /></button></form>
+      <div className="auth-help">For authorised staff and administrators.<br />Need help accessing your account? <a href={`mailto:${contactEmail}`}>Contact the centre</a>.</div>
+    </div></section>
+  </main>;
 }

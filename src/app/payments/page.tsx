@@ -1,43 +1,23 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useTheme } from '../../contexts/ThemeContext';
-import Navbar from '../../Navbar';
-import Footer from '../../Footer';
+import Link from 'next/link';
+import StaffPage from '@/components/StaffPage';
+import { useRecords } from '@/contexts/RecordsContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function PaymentsPage() {
-  const { isDark } = useTheme();
-  const router = useRouter();
-
-  return (
-    <div className={`min-h-screen flex flex-col ${
-      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-    }`}>
-      <Navbar />
-      <div className="flex-1 container mx-auto px-4 py-12">
-        <button 
-          onClick={() => router.back()}
-          className="mb-6 cool-back-btn"
-        >
-          <span className="bending-arrow">↩</span>
-          Back
-        </button>
-        <h1 className="text-4xl font-bold text-center mb-8 bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">Payments</h1>
-        <div className="max-w-4xl mx-auto">
-          <p className="text-lg mb-6">Handle fee payments, billing, and financial records.</p>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl glass-effect hover-lift">
-              <h3 className="text-xl font-semibold mb-4">Fee Collection</h3>
-              <p>Process tuition and other fee payments</p>
-            </div>
-            <div className="p-6 rounded-2xl glass-effect hover-lift">
-              <h3 className="text-xl font-semibold mb-4">Payment History</h3>
-              <p>View transaction records and receipts</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <Footer />
+  const { students, teachers } = useRecords();
+  const { user } = useAuth();
+  return <StaffPage title="Fee & Salary Status">
+    <p className="mb-6 opacity-75">Track recorded fee and salary statuses. These records are updated by an administrator after payment is confirmed.</p>
+    <div className="grid sm:grid-cols-2 gap-6">
+      {[{ title: 'Student fees', records: students.map(student => ({ ...student, paid: student.feePaid })) }, { title: 'Teacher salaries', records: teachers.map(teacher => ({ ...teacher, paid: teacher.salaryPaid })) }].map(group => <section key={group.title} className="glass-effect rounded-2xl p-6">
+        <h2 className="text-xl font-semibold mb-2">{group.title}</h2>
+        <p className="mb-4 opacity-75">{group.records.filter(record => record.paid).length} paid · {group.records.filter(record => !record.paid).length} unpaid</p>
+        <ul className="space-y-3">{group.records.map(record => <li key={record.id} className="flex gap-4 justify-between border-b border-current/10 py-3"><span>{record.name}</span><span className={`status-badge ${record.paid ? 'is-paid' : 'is-unpaid'}`}>{record.paid ? 'Paid' : 'Unpaid'}</span></li>)}</ul>
+        {!group.records.length && <p>No records yet.</p>}
+      </section>)}
     </div>
-  );
+    {user?.role === 'admin' && <Link href="/admin-dashboard" className="inline-block mt-6 action-button">Update payment status</Link>}
+  </StaffPage>;
 }

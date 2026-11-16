@@ -1,24 +1,16 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import "./globals.css";
-import { ThemeProvider } from '../contexts/ThemeContext';
 import { AuthProvider } from '../contexts/AuthContext';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { RecordsProvider } from '../contexts/RecordsContext';
 
 export const metadata: Metadata = {
   title: "Future Foundation - Excellence in Education",
-  description: "Empowering minds, shaping futures through excellence in education. Join thousands of successful students in their journey to academic excellence.",
-  viewport: "width=device-width, initial-scale=1",
+  description: "Build strong foundations with focused teaching, personal guidance, and preparation for school, boards, JEE, and NEET at Future Foundation.",
 };
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#101714' };
 
 export default function RootLayout({
   children,
@@ -26,14 +18,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <ThemeProvider>
-            {children}
-          </ThemeProvider>
+          <RecordsProvider>{children}</RecordsProvider>
         </AuthProvider>
       </body>
     </html>

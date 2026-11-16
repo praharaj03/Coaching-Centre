@@ -1,199 +1,30 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useTheme } from '../contexts/ThemeContext';
-import Navbar from '../Navbar';
-import Footer from '../Footer';
 import Link from 'next/link';
-import StudentsCarousel from '../components/StudentsCarousel';
-import CallButton from '../components/CallButton';
+import Image from 'next/image';
+import Navbar from '@/Navbar';
+import Footer from '@/Footer';
+import Icon from '@/components/Icon';
+import ProgrammeCards from '@/components/ProgrammeCards';
 
 export default function RootPage() {
-  const [isMobile, setIsMobile] = useState(false);
-  const { isDark } = useTheme();
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  return (
-    <div className={`min-h-screen flex flex-col ${
-      isDark ? 'bg-gray-900 text-white' : 'bg-white text-black'
-    }`}>
-      <Navbar />
-      <div className="flex-1">
-        {/* Hero Section with Carousel */}
-        <div className="relative h-64 sm:h-80 lg:h-96 overflow-hidden mb-8 sm:mb-12">
-          <div className="absolute inset-0 flex animate-scroll">
-            {[...Array(10)].map((_, i) => (
-              <img key={i} src={`/el.jpg`} alt={`Education ${i + 1}`} className="w-1/5 h-full object-cover flex-shrink-0" />
-            ))}
-            {[...Array(10)].map((_, i) => (
-              <img key={i + 10} src={`/el.jpg`} alt={`Education ${i + 11}`} className="w-1/5 h-full object-cover flex-shrink-0" />
-            ))}
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/70"></div>
-          
-          {/* Login Card Overlay - Mobile Responsive */}
-          <div className="absolute inset-x-4 bottom-4 sm:right-8 sm:top-1/2 sm:transform sm:-translate-y-1/2 sm:inset-x-auto">
-            <div className="glass-effect rounded-2xl sm:rounded-3xl p-4 sm:p-8 max-w-sm mx-auto sm:mx-0 animate-float">
-              <h2 className="text-lg sm:text-2xl font-bold mb-2 sm:mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Welcome Back
-              </h2>
-              <p className="text-xs sm:text-sm opacity-80 mb-4 sm:mb-6">Access your learning dashboard</p>
-              <Link
-                href="/login"
-                className="w-full inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg transition-all duration-500 hover-lift bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 text-center min-h-[44px] flex items-center justify-center"
-              >
-                Login
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12 sm:mb-16 px-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent leading-tight">
-              Future Foundation
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl opacity-90 leading-relaxed max-w-3xl mx-auto px-2">
-              Empowering minds, shaping futures through excellence in education. Join thousands of successful students in their journey to academic excellence.
-            </p>
-          </div>
-
-          {/* Stats Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
-              <div className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
-                5000+
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Students Enrolled</h3>
-              <p className="opacity-70">Active learners across all programs</p>
-            </div>
-            
-            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
-              <div className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-                98%
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Success Rate</h3>
-              <p className="opacity-70">Students achieving their goals</p>
-            </div>
-            
-            <div className="text-center p-8 rounded-3xl glass-effect hover-lift">
-              <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
-                50+
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Expert Educators</h3>
-              <p className="opacity-70">Qualified and experienced faculty</p>
-            </div>
-          </div>
-
-          {/* Features Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-            <div className="p-8 rounded-3xl glass-effect hover-lift">
-              <div className="text-3xl mb-4">🎓</div>
-              <h3 className="text-xl font-semibold mb-4">Quality Education</h3>
-              <p className="opacity-80">Comprehensive curriculum designed by industry experts to ensure practical knowledge and theoretical understanding.</p>
-            </div>
-            
-            <div className="p-8 rounded-3xl glass-effect hover-lift">
-              <div className="text-3xl mb-4">🏆</div>
-              <h3 className="text-xl font-semibold mb-4">Proven Results</h3>
-              <p className="opacity-80">Track record of excellence with students consistently achieving top ranks in competitive examinations.</p>
-            </div>
-          </div>
-
-          {/* Testimonial Section */}
-          <div className="mb-16 text-center">
-            <div className="max-w-4xl mx-auto p-8 rounded-3xl glass-effect">
-              <div className="text-4xl mb-4">“</div>
-              <p className="text-lg italic mb-6 leading-relaxed">
-                Future Foundation transformed my approach to learning. The personalized attention and expert guidance helped me secure AIR 15 in JEE. The faculty dedication and innovative teaching methods made complex concepts simple.
-              </p>
-              <div className="flex items-center justify-center space-x-4">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-purple-500">
-                  <img src="/stu.jpg" alt="Arjun Sharma" className="w-full h-full object-cover" />
-                </div>
-                <div className="text-left">
-                  <h4 className="font-semibold">Arjun Sharma</h4>
-                  <p className="text-sm opacity-70">IIT JEE AIR 15, 2024</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Top Students Section */}
-          <div className="mb-16">
-            <h2 className="text-3xl font-bold text-center mb-4 bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
-              Our Top Achievers
-            </h2>
-            <p className="text-center opacity-70 mb-8">Meet our star performers who excelled in competitive exams</p>
-            <div className="relative">
-              <div className="overflow-hidden rounded-xl touch-pan-x">
-                <div className="flex transition-transform duration-700 ease-out select-none" id="students-carousel">
-                  {[0, 1, 2].map((slideIndex) => {
-                    const students = [
-                      // Slide 1
-                      [{ name: 'Arjun Sharma', achievement: 'IIT JEE AIR 15', score: '99.8%' },
-                       { name: 'Priya Patel', achievement: 'NEET AIR 8', score: '99.9%' },
-                       { name: 'Rahul Kumar', achievement: 'JEE Mains 100%ile', score: '99.7%' },
-                       { name: 'Sneha Gupta', achievement: 'CBSE Topper', score: '98.6%' },
-                       { name: 'Vikash Singh', achievement: 'State Rank 1', score: '99.2%' }],
-                      // Slide 2
-                      [{ name: 'Ananya Das', achievement: 'KVPY Scholar', score: '98.9%' },
-                       { name: 'Rohan Mehta', achievement: 'NTSE Winner', score: '99.1%' },
-                       { name: 'Kavya Reddy', achievement: 'Olympiad Gold', score: '98.4%' },
-                       { name: 'Aditya Jain', achievement: 'JEE Advanced AIR 25', score: '99.3%' },
-                       { name: 'Ishita Agarwal', achievement: 'AIIMS Qualifier', score: '99.0%' }],
-                      // Slide 3
-                      [{ name: 'Karan Verma', achievement: 'BITSAT 99%ile', score: '98.8%' },
-                       { name: 'Riya Bansal', achievement: 'CLAT AIR 12', score: '99.4%' },
-                       { name: 'Harsh Pandey', achievement: 'NDA Selected', score: '98.7%' },
-                       { name: 'Tanya Kapoor', achievement: 'CA Foundation Topper', score: '99.6%' },
-                       { name: 'Siddharth Roy', achievement: 'GATE AIR 18', score: '99.5%' }]
-                    ];
-                    
-                    return (
-                      <div key={slideIndex} className="w-full flex-shrink-0 flex justify-center space-x-2 sm:space-x-4 px-4">
-                        {students[slideIndex].slice(0, isMobile ? 3 : 5).map((student, i) => (
-                          <div key={i} className="text-center group cursor-pointer flex-shrink-0 w-20 sm:w-28">
-                            <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-2 sm:mb-4 mx-auto border-2 sm:border-4 border-gradient-to-r from-purple-500 to-pink-500 p-1 group-hover:scale-105 transition-transform duration-300">
-                              <img src="/stu.jpg" alt={student.name} className="w-full h-full object-cover rounded-full" />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full flex items-end justify-center pb-1 sm:pb-2">
-                                <span className="text-white text-xs font-bold">{student.score}</span>
-                              </div>
-                            </div>
-                            <h4 className="font-semibold text-xs sm:text-sm mb-1">{student.name}</h4>
-                            <p className="text-xs opacity-70 leading-tight">{student.achievement}</p>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              
-              {/* Dots Navigation */}
-              <div className="flex justify-center mt-6 space-x-2">
-                {[0, 1, 2].map((dotIndex) => (
-                  <button
-                    key={dotIndex}
-                    className="w-3 h-3 rounded-full transition-all duration-300 carousel-dot"
-                    data-slide={dotIndex}
-                  ></button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+  return <div className="public-site"><Navbar /><main id="main-content">
+    <div className="announcement"><div className="site-container"><span><span className="status-dot" />YOUR NEXT CHAPTER STARTS HERE</span><Link href="/admissions">Explore admissions <Icon name="arrow" size={15} /></Link></div></div>
+    <section className="site-container hero-section">
+      <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-line" />LEARN WITH PURPOSE. GROW WITH CONFIDENCE.</p>
+        <h1>Your ambition.<br />Our guidance.<br /><span>A brighter future.</span></h1>
+        <p className="hero-description">Big dreams begin with strong foundations. Find your direction with focused teaching, personal guidance, and a clear path to your goals.</p>
+        <div className="hero-actions"><Link href="/courses" className="button-primary">Find your programme <Icon name="arrow-up" size={19} /></Link><Link href="/admissions" className="button-secondary">Talk to a counsellor <Icon name="arrow" size={18} /></Link></div>
+        <div className="hero-note"><span className="mini-icon"><Icon name="check" size={15} /></span><span>For school, boards, and the entrance exams ahead.</span></div>
       </div>
-      <Footer />
-      <StudentsCarousel />
-      <CallButton />
-    </div>
-  );
+      <div className="hero-visual"><div className="hero-photo"><Image src="/images/coaching-classroom.webp" alt="Students working through a problem together in a coaching classroom" fill priority sizes="(max-width: 800px) 100vw, 50vw" className="object-cover" /><div className="photo-shade" /><span className="photo-tag"><span className="status-dot" />A PLACE TO LEARN. A SPACE TO GROW.</span><div className="photo-caption"><span>Small steps.<br /><strong>Meaningful progress.</strong></span><span className="photo-arrow"><Icon name="arrow-up" size={27} /></span></div></div>
+        <div className="hero-float"><span className="float-icon"><Icon name="spark" size={22} /></span><div><strong>Your potential, unlocked.</strong><span>With you, every step of the way.</span></div></div>
+        <div className="hero-photo-label"><span>FUTURE FOUNDATION</span><span>COACHING THAT CARES ↗</span></div>
+      </div>
+    </section>
+    <div className="site-container"><div className="learning-strip">{[{ icon: 'book' as const, title: 'Concepts before shortcuts', text: 'Understand the why behind every answer' }, { icon: 'users' as const, title: 'Guidance that feels personal', text: 'Room for questions, attention for you' }, { icon: 'chart' as const, title: 'Practice with a purpose', text: 'Learn, assess, improve, and repeat' }].map(item => <div key={item.title}><Icon name={item.icon} size={25} /><div><strong>{item.title}</strong><span>{item.text}</span></div></div>)}</div></div>
+    <section id="programmes" className="site-container section-space"><div className="section-heading"><div><p className="eyebrow">FIND YOUR DIRECTION</p><h2>A strong start.<br />For every next step.</h2></div><div><p>Wherever you are in your learning journey,<br className="desktop-only" /> there’s a pathway to move you forward.</p><Link href="/courses" className="text-link">Explore all programmes <Icon name="arrow-up" size={17} /></Link></div></div><ProgrammeCards /></section>
+    <section id="approach" className="approach-section"><div className="site-container approach-grid"><div><p className="eyebrow">THE FUTURE FOUNDATION WAY</p><h2>Good teaching<br />does more than<br /><span>finish a syllabus.</span></h2><p className="section-description">It makes things click. It turns hesitation into questions, and questions into understanding. That’s the kind of learning we believe in.</p><Link href="/admissions" className="button-secondary">Get to know us <Icon name="arrow-up" size={18} /></Link></div><div className="approach-steps">{[{ title: 'Understand it deeply', text: 'Build a clear understanding of each concept before moving to the next.', icon: 'book' as const }, { title: 'Put learning into practice', text: 'Apply what you know through guided problems and focused revision.', icon: 'target' as const }, { title: 'See where you stand', text: 'Use regular assessment and feedback to identify what needs attention.', icon: 'chart' as const }, { title: 'Keep moving forward', text: 'Get the support and encouragement to build a consistent study habit.', icon: 'spark' as const }].map((step, index) => <article key={step.title}><span className="step-index">0{index + 1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div><Icon name={step.icon} size={24} /></article>)}</div></div></section>
+    <section className="site-container section-space"><div className="campus-banner"><div className="campus-symbol"><Icon name="cap" size={46} /></div><div><p className="eyebrow">LEARNING, WITH A HUMAN CONNECTION</p><h2>A classroom today.<br />A world of possibilities tomorrow.</h2><p>Come with questions. Leave with a little more clarity.<br />Let’s find the right programme for your next chapter.</p></div><Link href="/contact" className="button-primary">Let’s meet <Icon name="arrow-up" size={18} /></Link></div></section>
+    <section className="site-container admission-preview"><div className="section-heading"><div><p className="eyebrow">LET’S MAKE A START</p><h2>Your journey begins<br />with a conversation.</h2></div><Link href="/admissions" className="text-link">How to join <Icon name="arrow-up" size={18} /></Link></div><div className="journey-grid">{[['01', 'Tell us your goal', 'Share your class, interests, and what you’re working towards.'], ['02', 'Find your pathway', 'Discuss the right programme and ask about batches and learning support.'], ['03', 'Take the next step', 'Confirm course details with the centre and begin your learning journey.']].map(([number, title, text]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <section className="site-container closing-section"><div><p className="eyebrow">YOUR FUTURE IS WORTH THE EFFORT</p><h2>Dream big.<br /><span>Start here.</span></h2></div><div><p>A clear plan. The right people.<br />And the confidence to keep going.</p><Link href="/admissions" className="button-primary">Take your first step <Icon name="arrow-up" size={18} /></Link></div></section>
+  </main><Footer /></div>;
 }
